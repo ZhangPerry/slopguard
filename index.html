@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlopGuard — 3-Second Browser-Local AI-Slop & Web Polish Auditor</title>
+  <meta name="description" content="Audit any AI-generated landing page HTML locally in 3 seconds. Catch purple-gradient boilerplate, AI buzzword clichés, mobile overflow traps, missing OG tags, and copy a targeted Cursor/Claude fix prompt. Zero uploads." />
+  <meta property="og:title" content="SlopGuard — De-AI-Slop Landing Page Auditor (100% Browser-Local)" />
+  <meta property="og:description" content="Zero-upload landing page polish score + targeted Cursor/Claude fix prompt + zero-dependency MCP server. MIT open source by PerryZ Studio." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14161b;
+      --surface-2: #1b1e25;
+      --border: #272b35;
+      --text: #eef1f5;
+      --muted: #939cab;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 56px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--accent); display: grid; place-items: center; font-family: var(--mono); font-weight: 800; font-size: 14px; color: var(--accent); }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { display: block; font-size: 12px; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { font-size: 12px; font-family: var(--mono); padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .pill.live { color: var(--accent); border-color: rgba(16, 185, 129, 0.4); background: var(--accent-dim); }
+
+    .hero-bar { margin: 22px 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .hero-bar p { margin: 0; max-width: 720px; color: var(--muted); font-size: 15px; }
+    .hero-bar strong { color: var(--text); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: border-color 0.15s, background 0.15s; }
+    .btn:hover { border-color: #464e61; background: var(--surface-2); }
+    .btn.primary { background: var(--accent); color: #051b12; border-color: var(--accent); }
+    .btn.primary:hover { background: #34d399; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .file-drop { display: block; width: 100%; border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: var(--muted); cursor: pointer; background: var(--bg); }
+    .file-drop:hover { border-color: var(--accent); color: var(--text); }
+    .file-drop input { display: none; }
+    textarea { display: block; width: 100%; min-height: 360px; resize: vertical; background: var(--bg); color: #d8e1ee; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; outline: none; }
+    textarea:focus { border-color: var(--accent); }
+
+    .score-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 520px) { .score-strip { grid-template-columns: 1fr; } }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .c-good { color: var(--accent); }
+    .c-warn { color: var(--warn); }
+    .c-bad { color: var(--danger); }
+
+    .findings { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .card.high { border-left-color: var(--danger); }
+    .card.medium { border-left-color: var(--warn); }
+    .card.low { border-left-color: var(--accent); }
+    .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .tag { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 5px; text-transform: uppercase; font-weight: 700; }
+    .tag.high { background: var(--danger-dim); color: var(--danger); }
+    .tag.medium { background: var(--warn-dim); color: var(--warn); }
+    .tag.low { background: var(--accent-dim); color: var(--accent); }
+    .evidence { font-family: var(--mono); font-size: 12px; color: #cbd5e1; background: var(--surface); padding: 6px 8px; border-radius: 6px; margin: 6px 0; overflow-wrap: anywhere; }
+    .fix { font-size: 12.5px; color: var(--muted); }
+
+    .prompt-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 12px; color: #c7d2e0; white-space: pre-wrap; max-height: 220px; overflow: auto; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .status-toast { font-size: 12px; font-family: var(--mono); color: var(--accent); align-self: center; }
+
+    footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="mark">SG</div>
+        <div>
+          <h1>SlopGuard</h1>
+          <span>Browser-Local AI-Slop &amp; Web Polish Auditor · PerryZ Studio</span>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill live">100% LOCAL · ZERO UPLOAD</span>
+        <span class="pill">MCP SERVER + SKILL</span>
+        <span class="pill">MIT OPEN SOURCE</span>
+      </div>
+    </header>
+
+    <section class="hero-bar">
+      <p>Paste any Cursor, v0, Bolt, or Lovable HTML page below. Instantly score <strong>purple-gradient boilerplate, AI cliché copy, mobile overflow traps, missing OG tags, and dead CTAs</strong> — then copy a precision fix prompt in one click.</p>
+      <div class="presets">
+        <button class="btn" id="presetSlop">Load AI-Slop Sample</button>
+        <button class="btn" id="presetClean">Load Polished Sample</button>
+        <button class="btn" id="btnClear">Clear</button>
+      </div>
+    </section>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. Landing Page HTML Source</h2>
+          <span id="metaBytes" class="pill">0 bytes</span>
+        </div>
+        <label class="file-drop">
+          Drop or click to load a local <code>.html</code> file (never leaves your browser)
+          <input type="file" id="fileInput" accept=".html,.htm,.txt" />
+        </label>
+        <textarea id="htmlInput" spellcheck="false" aria-label="Landing page HTML input"></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. Instant De-AI-Slop Audit</h2>
+          <span id="gradePill" class="pill">GRADE -</span>
+        </div>
+
+        <div class="score-strip">
+          <div class="kpi">
+            <div class="kpi-label">Craft Score</div>
+            <div id="craftScore" class="kpi-val">-</div>
+            <div class="kpi-sub">100 = human-crafted</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">AI Slop Index</div>
+            <div id="slopScore" class="kpi-val">-</div>
+            <div class="kpi-sub">Lower is cleaner</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Defects Flagged</div>
+            <div id="defectCount" class="kpi-val">-</div>
+            <div id="highCount" class="kpi-sub">0 high severity</div>
+          </div>
+        </div>
+
+        <div id="findingsList" class="findings"></div>
+
+        <div class="panel-head" style="margin-top: 8px;">
+          <h2>3. Targeted Fix Prompt (Cursor / Claude Code)</h2>
+        </div>
+        <pre id="fixPrompt" class="prompt-box"></pre>
+        <div class="actions">
+          <button class="btn primary" id="btnCopyPrompt">Copy Fix Prompt</button>
+          <button class="btn" id="btnDownloadMd">Download Markdown Audit</button>
+          <span id="toast" class="status-toast"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>Built by <strong>PerryZ Studio</strong> · Everything runs offline inside your tab.</div>
+      <div class="links">
+        <a href="https://github.com/ZhangPerry/slopguard" target="_blank" rel="noopener">GitHub Repo + MCP</a>
+        <a href="https://www.fiverr.com/perryzhang6006" target="_blank" rel="noopener">24h Vibe-Coding Rescue ($45+)</a>
+        <a href="https://payhip.com/b/S2DnK" target="_blank" rel="noopener">SaaS Launch Kit ($295)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { auditHtmlSlop, generateFixPrompt, formatMarkdownReport } from "./core/analyzer.mjs";
+
+    const SAMPLE_SLOP = `<!doctype html>
+<html>
+<head>
+  <style>
+    body { background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; font-family: sans-serif; }
+    .hero { width: 1120px; margin: 0 auto; backdrop-filter: blur(20px); }
+    .card { background: radial-gradient(circle, rgba(139,92,246,0.4), #111); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-gradient-to-r from-indigo-500 to-purple-600">
+  <div class="hero">
+    <h1>🚀 Unleash Your Next-Gen AI-Powered Solution ✨</h1>
+    <h1>🔥 Revolutionize and Supercharge Your Seamless Workflow 💡</h1>
+    <p>Delve into our cutting-edge, all-in-one platform designed to harness the power of AI and elevate your synergy to unlock the full potential of your team. ⚡🎯</p>
+    <img src="hero.png" />
+    <a href="#">Get Started</a>
+    <a href="#">Learn More</a>
+  </div>
+</body>
+</html>`;
+
+    const SAMPLE_CLEAN = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InvoiceDiff — Catch Vendor Overcharges in 15 Seconds</title>
+  <meta property="og:title" content="InvoiceDiff — Catch Vendor Overcharges in 15 Seconds" />
+  <meta property="og:description" content="Upload two monthly supplier CSVs locally and flag unit-price creep before approval." />
+  <meta property="og:image" content="https://example.com/og-card.png" />
+  <style>
+    body { margin: 0; background: #0f1115; color: #f3f5f8; font-family: system-ui, sans-serif; }
+    main { max-width: 960px; width: 100%; margin: 0 auto; padding: 40px 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Catch supplier unit-price increases before you approve the invoice</h1>
+    <p>Compare last month and this month CSV line items locally in your browser. Zero server uploads.</p>
+    <img src="diff-table.png" alt="Side-by-side supplier SKU unit price delta table" />
+    <a href="#try-demo">Run a 2-file comparison</a>
+  </main>
+</body>
+</html>`;
+
+    const htmlInput = document.getElementById("htmlInput");
+    const fileInput = document.getElementById("fileInput");
+    const metaBytes = document.getElementById("metaBytes");
+    const craftScoreEl = document.getElementById("craftScore");
+    const slopScoreEl = document.getElementById("slopScore");
+    const defectCountEl = document.getElementById("defectCount");
+    const highCountEl = document.getElementById("highCount");
+    const gradePill = document.getElementById("gradePill");
+    const findingsList = document.getElementById("findingsList");
+    const fixPromptEl = document.getElementById("fixPrompt");
+    const toast = document.getElementById("toast");
+
+    let lastAudit = null;
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function render() {
+      const raw = htmlInput.value;
+      metaBytes.textContent = `${raw.length.toLocaleString()} bytes`;
+      const res = auditHtmlSlop(raw);
+      lastAudit = res;
+
+      craftScoreEl.textContent = `${res.craftScore}`;
+      craftScoreEl.className = "kpi-val " + (res.craftScore >= 85 ? "c-good" : res.craftScore >= 60 ? "c-warn" : "c-bad");
+
+      slopScoreEl.textContent = `${res.slopScore}`;
+      slopScoreEl.className = "kpi-val " + (res.slopScore <= 15 ? "c-good" : res.slopScore <= 40 ? "c-warn" : "c-bad");
+
+      defectCountEl.textContent = `${res.stats.findingsCount}`;
+      highCountEl.textContent = `${res.stats.highSeverityCount} high severity`;
+      gradePill.textContent = `GRADE ${res.grade}`;
+
+      if (res.findings.length === 0) {
+        findingsList.innerHTML = `<div class="card low"><div class="card-top"><span class="card-title">Clean Bill of Health — Zero AI-Slop Patterns Found</span><span class="tag low">PASS</span></div><div class="fix">No generic purple gradients, buzzword clichés, fixed-width mobile overflow traps, missing OG tags, or dead CTAs detected.</div></div>`;
+      } else {
+        findingsList.innerHTML = res.findings.map((f) => `
+          <div class="card ${esc(f.severity)}">
+            <div class="card-top">
+              <span class="card-title">${esc(f.title)}</span>
+              <span class="tag ${esc(f.severity)}">${esc(f.severity)} · -${f.penalty}</span>
+            </div>
+            <div class="evidence">${esc(f.evidence)}</div>
+            <div class="fix"><strong>Fix:</strong> ${esc(f.fix)}</div>
+          </div>
+        `).join("");
+      }
+
+      fixPromptEl.textContent = generateFixPrompt(res);
+    }
+
+    htmlInput.addEventListener("input", render);
+    document.getElementById("presetSlop").addEventListener("click", () => { htmlInput.value = SAMPLE_SLOP; render(); });
+    document.getElementById("presetClean").addEventListener("click", () => { htmlInput.value = SAMPLE_CLEAN; render(); });
+    document.getElementById("btnClear").addEventListener("click", () => { htmlInput.value = ""; render(); });
+
+    fileInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      htmlInput.value = await f.text();
+      render();
+    });
+
+    document.getElementById("btnCopyPrompt").addEventListener("click", async () => {
+      if (!lastAudit) return;
+      try {
+        await navigator.clipboard.writeText(generateFixPrompt(lastAudit));
+        toast.textContent = "Copied fix prompt";
+        setTimeout(() => { toast.textContent = ""; }, 2200);
+      } catch {
+        toast.textContent = "Select & copy from prompt box";
+      }
+    });
+
+    document.getElementById("btnDownloadMd").addEventListener("click", () => {
+      if (!lastAudit) return;
+      const blob = new Blob([formatMarkdownReport(lastAudit)], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "slopguard-audit-report.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Load realistic AI-slop sample on initial visit so users see value in 3 seconds
+    htmlInput.value = SAMPLE_SLOP;
+    render();
+  </script>
+</body>
+</html>

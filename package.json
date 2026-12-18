@@ -1,0 +1,23 @@
+{
+  "name": "slopguard",
+  "version": "1.0.0",
+  "description": "100% browser-local AI-Slop & Web Polish Auditor for landing pages — detects purple-gradient boilerplate, AI cliché copy, mobile overflow traps, missing OG/SEO, and generates precision Cursor/Claude fix prompts + zero-dep MCP server & Agent Skill.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PerryZ Studio",
+  "scripts": {
+    "test": "node test/verify.mjs",
+    "mcp": "node mcp/server.mjs"
+  },
+  "keywords": [
+    "ai-slop",
+    "landing-page-audit",
+    "web-polish",
+    "vibe-coding",
+    "mcp-server",
+    "agent-skill",
+    "frontend-audit",
+    "cursor",
+    "claude-code"
+  ]
+}
