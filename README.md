@@ -47,6 +47,7 @@ npm test
 ```
 
 ## Need Hands-On Polish or a Turnkey Launch?
+- **SaaS Pricing & Tier Change Monitor (Apify Pay-Per-Event)** — Track competitor SaaS `/pricing` pages & tier diffs automatically in n8n: https://apify.com/huanxi12301/saas-pricing-change-monitor
 - **24h Vibe-Coding Rescue & Landing Page Polish ($45–$245)** — Fixed-scope debugging, UI polish, and deployment by PerryZ Studio: https://www.fiverr.com/perryzhang6006
 - **Interactive SaaS Launch Kit ($295 fixed-scope)** — Clickable 3-step product tour + silent launch video: https://payhip.com/b/S2DnK
 
